@@ -1,17 +1,19 @@
-import https from "https";
 import { execSync } from "child_process";
 
-const PKG = "@opencode-ai/opencode";
-const INTERVAL_MS = 24 * 60 * 60 * 1000;
+const PKG = "@opencode-ai/cli";
+const LOCAL_PKG = "opencode-ai";
+
+function npm(args) {
+  return execSync(`"${process.env.ProgramFiles}\\nodejs\\npm.cmd" ${args}`, {
+    encoding: "utf-8",
+    windowsHide: true,
+  });
+}
 
 async function check() {
   try {
-    const current = execSync(`npm show ${PKG} version 2>/dev/null`, {
-      encoding: "utf-8",
-    }).trim();
-    const local = execSync(`npm ls ${PKG} --depth=0 2>/dev/null`, {
-      encoding: "utf-8",
-    }).match(/@?(\d+\.\d+\.\d+)/)?.[1];
+    const current = npm(`show ${PKG} version`).trim();
+    const local = npm(`ls -g ${LOCAL_PKG} --depth=0`).match(/@?(\d+\.\d+\.\d+)/)?.[1];
 
     if (!local) {
       console.log(`${PKG} not installed locally.`);
