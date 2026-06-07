@@ -20,5 +20,13 @@ $updateTrigger = New-ScheduledTaskTrigger -Daily -At "09:00"
 
 Register-ScheduledTask -TaskName "OpenCode UpdateCheck" -Action $updateAction -Trigger $updateTrigger -RunLevel Limited -Force
 
+# --- OpenCode server at user logon (via Startup folder, no admin needed) ---
+$opencodeExe = "$env:APPDATA\npm\node_modules\opencode-ai\bin\opencode.exe"
+$startupDir = [Environment]::GetFolderPath("Startup")
+$batPath = "$startupDir\OpenCode Server.bat"
+$batContent = "@echo off`r`nstart /B `"`" `"$opencodeExe`" serve --project C:\cli-plugins"
+Set-Content -Path $batPath -Value $batContent -Force
+Write-Host "Startup entry: $batPath"
+
 Write-Host "Tasks scheduled:"
 Get-ScheduledTask -TaskName "OpenCode *" | Format-Table TaskName, State, Triggers -AutoSize
